@@ -18,8 +18,9 @@
         }
 
         body {
-            background-color: #ffffff; /* Latar belakang putih bersih */
-            color: #1a202c; /* Warna teks abu-abu sangat tua (lebih elegan dari hitam pekat) */
+            background-color: #ffffff;
+            color: #1a202c;
+            height: 3000px; /* Tambahkan baris ini agar halaman menjadi sangat panjang untuk di-scroll */
         }
 
         /* HEADER SEMI-FORMAL */
@@ -140,10 +141,64 @@
         </div>
         
         <!-- Di kotak inilah nanti fitur Image Sequence kamu akan dibuat dengan JavaScript -->
+        <!-- Modifikasi Area Visual -->
         <div class="hero-visual">
-            <p>[ Area Gambar / Image Sequence Nanti di Sini ]</p>
+            <canvas id="sequence-canvas"></canvas>
         </div>
     </section>
 
 </body>
+<script>
+        // 1. Menyiapkan Kanvas
+        const canvas = document.getElementById("sequence-canvas");
+        const context = canvas.getContext("2d");
+
+        // Tentukan ukuran kanvas (sesuaikan dengan ukuran gambar aslimu)
+        canvas.width = 800; 
+        canvas.height = 800;
+
+        // 1. Ubah total frame menjadi 192 sesuai jumlah gambar dari ezgif
+        const frameCount = 192; 
+
+        // 2. Sesuaikan rute folder dan format penamaan 3 digit (001, 002, dst)
+        const currentFrame = index => (
+            `./Vario/Sequence/ezgif-frame-${index.toString().padStart(3, '0')}.JPG`
+        );
+
+        // 3. Menyiapkan Objek Gambar Pertama
+        const img = new Image();
+        img.src = currentFrame(1);
+        
+        // Saat gambar pertama selesai dimuat, tampilkan di kanvas
+        img.onload = function(){
+            context.drawImage(img, 0, 0);
+        }
+
+        // 4. Logika Utama (Membaca Scroll)
+        window.addEventListener('scroll', () => {  
+            // Menghitung seberapa jauh user sudah men-scroll ke bawah
+            const scrollTop = document.documentElement.scrollTop;  
+            // Menghitung batas maksimal scroll di halaman ini
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;  
+            // Mendapatkan persentase scroll (bernilai dari 0.0 sampai 1.0)
+            const scrollFraction = scrollTop / maxScroll;  
+            
+            // Menentukan gambar nomor berapa yang harus tampil berdasarkan persentase scroll
+            const frameIndex = Math.min(  
+                frameCount - 1,  
+                Math.floor(scrollFraction * frameCount)  
+            );  
+            
+            // Memperbarui sumber gambar dengan frame terbaru
+            requestAnimationFrame(() => {
+                const newImg = new Image();
+                newImg.src = currentFrame(frameIndex + 1);
+                newImg.onload = () => {
+                    // Hapus gambar lama, lukis gambar baru di kanvas
+                    context.clearRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(newImg, 0, 0);
+                }
+            });
+        });
+    </script>
 </html>
